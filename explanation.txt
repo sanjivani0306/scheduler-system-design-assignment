@@ -1,0 +1,150 @@
+LRU Cache Explanation:
+
+The LRU cache is implemented using a combination of a hash map and a doubly linked list.
+
+The hash map stores key-node pairs, which allows constant time lookup of cache entries.
+
+The doubly linked list maintains the order of recently used items. Whenever a key is accessed using the get operation, the corresponding node is moved to the front of the list, marking it as the most recently used.
+
+When the cache exceeds its capacity, the least recently used element located at the end of the list is removed.
+
+This structure ensures both get and put operations operate in O(1) time complexity.
+
+
+Event Scheduler Explanation:
+
+The can_attend_all function checks if a person can attend all meetings without conflicts.
+
+The events are first sorted based on start time. The algorithm then checks if the start time of the current event occurs before the end time of the previous event. If it does, an overlap exists and attending all meetings becomes impossible.
+
+
+
+Room Requirement Logic:
+
+To determine the minimum number of meeting rooms required, the algorithm separates start times and end times into two sorted arrays.
+
+Two pointers track the start and end of meetings.
+
+If a meeting starts before the earliest meeting ends, a new room is required. If a meeting ends before the next meeting begins, the room becomes available.
+
+The maximum number of rooms used simultaneously is the minimum number required.
+
+
+--TIME AND SPACE COMPLEXITY ANALYSIS--
+
+1. LRU Cache
+
+The LRU cache supports two main operations: get(key) and put(key, value).
+
+Time Complexity:
+
+Both operations run in O(1) time.
+
+This is achieved by combining a hash map and a doubly linked list.
+
+The hash map stores key-node pairs and provides constant time lookup of cache entries. When a key is accessed, the corresponding node is retrieved directly from the hash map.
+
+The doubly linked list maintains the order of usage. When an item is accessed, it is moved to the front of the list to mark it as the most recently used. When the cache exceeds its capacity, the node at the end of the list (least recently used) is removed.
+
+All insertions and deletions in the doubly linked list take constant time.
+
+Therefore:
+get() = O(1)
+put() = O(1)
+
+Space Complexity:
+
+The cache stores at most “capacity” number of nodes.
+
+Each node stores a key, value, and two pointers for the doubly linked list.
+
+Therefore the total space used grows linearly with the capacity.
+
+Space Complexity = O(capacity)
+
+
+
+2. Event Scheduler
+
+Two functions are implemented for the scheduler system.
+
+Function 1: can_attend_all(events)
+
+This function determines whether all meetings can be attended without overlapping.
+
+First, the events are sorted by their start time. Sorting takes O(n log n) time.
+
+After sorting, the algorithm iterates through the list once and checks whether the start time of the current meeting is earlier than the end time of the previous meeting.
+
+This traversal takes O(n) time.
+
+Therefore the overall time complexity is dominated by sorting.
+
+Time Complexity = O(n log n)
+
+Space Complexity = O(n)
+
+
+
+Function 2: min_rooms_required(events)
+
+This function calculates the minimum number of meeting rooms required.
+
+Two arrays are created:
+- one for start times
+- one for end times
+
+Both arrays are sorted, which takes O(n log n) time.
+
+Two pointers are then used to traverse the arrays to track meeting overlaps.
+
+The traversal takes O(n) time.
+
+Thus the overall time complexity remains O(n log n).
+
+Space Complexity = O(n) because additional arrays are created to store start and end times.
+
+
+--TRADE-OFFS IN DESIGN--
+
+The LRU cache implementation uses a combination of a hash map and a doubly linked list.
+
+A hash map alone provides O(1) lookup time but cannot maintain the order in which elements are used. This makes it impossible to determine which item should be removed when the cache reaches its capacity.
+
+A linked list can maintain the order of usage but searching for a specific key would take O(n) time.
+
+By combining these two data structures, the cache can achieve constant time operations for both lookup and updates.
+
+The hash map allows fast access to nodes, while the doubly linked list maintains the order of recently used elements and enables constant time insertion and deletion.
+
+However, this approach has trade-offs. It requires additional memory because each node stores pointers for the linked list, and the implementation is more complex compared to a simple list-based cache.
+
+Despite these trade-offs, the design is widely used in real systems because it provides optimal performance for cache operations.
+
+
+--FUTURE PROOFING – ROOM ASSIGNMENT--
+
+The current scheduler implementation calculates only the minimum number of rooms required for meetings. However, real-world scheduling systems must also assign specific rooms to each meeting.
+
+A possible improvement is to extend the system to return the room allocation for each meeting.
+
+This can be implemented using a priority queue (min heap). The heap stores pairs of (end_time, room_id), which represent when a room becomes available.
+
+First, the meetings are sorted by their start time. For each meeting, the algorithm checks the room with the earliest finishing time using the heap.
+
+If the earliest room becomes free before the meeting starts, that room can be reused. Otherwise, a new room is created and added to the heap.
+
+This approach ensures efficient room allocation and maintains a time complexity of O(n log n).
+
+
+--THREAD-SAFE LRU CACHE (CONCURRENCY)--
+
+In real-world systems, multiple threads may access the cache simultaneously. Without proper synchronization, concurrent operations can cause race conditions and corrupt the internal data structures.
+
+For example, if two threads try to update the linked list or hash map at the same time, the structure of the cache may become inconsistent.
+
+To prevent this issue, a locking mechanism can be introduced to make the cache thread-safe. A mutex lock ensures that only one thread can modify the cache at a time.
+
+In Python, this can be implemented using the threading module. Each critical operation such as get or put should acquire the lock before accessing shared data structures and release it after completing the operation.
+
+Although locks introduce some performance overhead, they ensure correctness and consistency in multi-threaded environments.
